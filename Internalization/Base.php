@@ -56,8 +56,20 @@ class Base
         // load groups
         $groups = Groups::getStatic();
         $group_id = \Application::get('flag.global.__in_group_id');
+        // if we are passing locale code from frontend apps
+        $locale_code = \Application::get('flag.global.__in_locale_code');
+        if (!empty($locale_code)) {
+            foreach ($groups as $k => $v) {
+                if (str_starts_with($v['locale_code'], $locale_code)) {
+                    $group_id = $k;
+                    \Application::set('flag.global.__in_group_id', $group_id);
+                    break;
+                }
+            }
+        }
+        // determine group
         $final_group = [];
-        if (!empty($groups[$group_id])) {
+        if (!empty($groups[$group_id ?? ''])) {
             $final_group = $groups[$group_id];
         } elseif (!empty($options['group_id']) && !empty($groups[$options['group_id']])) {
             $final_group = $groups[$options['group_id']];
